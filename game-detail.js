@@ -270,11 +270,21 @@ function renderDetailAccount(account) {
     `;
 }
 
+/* =========================================
+   CORS PROXY HELPER
+   ========================================= */
+
+const CORS_PROXY = "https://api.allorigins.win/raw?url=";
+
+function fetchWithCors(url, options = {}) {
+    return fetch(CORS_PROXY + encodeURIComponent(url), options);
+}
+
 async function cariDetailAccount(username) {
     detailAccountController = new AbortController();
 
     try {
-        const response = await fetch("https://users.roblox.com/v1/usernames/users", {
+        const response = await fetchWithCors("https://users.roblox.com/v1/usernames/users", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
@@ -293,7 +303,7 @@ async function cariDetailAccount(username) {
         }
 
         const user = result.data[0];
-        const avatarResponse = await fetch(
+        const avatarResponse = await fetchWithCors(
             `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`,
             { signal: detailAccountController.signal }
         );

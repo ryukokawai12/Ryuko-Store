@@ -553,6 +553,16 @@ usernameInput.addEventListener(
 
 async function cariAkunRoblox(username) {
 
+/* =========================================
+   CORS PROXY HELPER
+   ========================================= */
+
+const CORS_PROXY = "https://api.allorigins.win/raw?url=";
+
+function fetchWithCors(url, options = {}) {
+    return fetch(CORS_PROXY + encodeURIComponent(url), options);
+}
+
     requestController =
         new AbortController();
 
@@ -560,10 +570,10 @@ async function cariAkunRoblox(username) {
     try {
 
         /*
-         * Request ke Roblox Users API
+         * Request ke Roblox Users API (via CORS proxy)
          */
 
-        const response = await fetch(
+        const response = await fetchWithCors(
             "https://users.roblox.com/v1/usernames/users",
             {
 
@@ -662,14 +672,12 @@ async function cariAkunRoblox(username) {
 
 
         /*
-         * Ambil avatar
+         * Ambil avatar (via CORS proxy)
          */
 
         const avatarResponse =
-            await fetch(
-
+            await fetchWithCors(
                 `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`,
-
                 {
 
                     signal:
