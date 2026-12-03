@@ -3781,6 +3781,9 @@ body {
     border-radius: 16px;
     background: #0d1915;
     box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
 }
 
 .detail-admin-chat.open .detail-chat-bubble {
@@ -6360,6 +6363,27 @@ body {
     .detail-admin-chat {
         right: 80px;  /* Leave space for scroll-to-top button */
         bottom: 18px;
+    }
+    
+    /* Chat panel - bottom sheet on mobile */
+    .detail-chat-panel {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 0;
+        width: calc(100vw - 24px);
+        max-height: min(75vh, 520px);
+        border-radius: 16px 16px 0 0;
+        background: #0d1915;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 217, 120, 0.1);
+        border: none;
+        border-top: 1px solid rgba(0, 217, 120, 0.3);
+    }
+    
+    .detail-admin-chat.open .detail-chat-panel {
+        display: flex;
+        flex-direction: column;
+        animation: slideUpPanel 0.3s ease;
     }
     
     /* Payment chat bubble - less intrusive on mobile */
