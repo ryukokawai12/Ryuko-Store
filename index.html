@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RYUKO STORE</title>
+
+    <link rel="icon" type="image/png" href="LOGO%20STORE-transparent.png">
+
+    <link rel="stylesheet" href="style.css?v=18">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Material+Icons+Round&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="announcement-bar">
+        <span class="material-icons-round">campaign</span>
+        <span>Promo terbaru: pakai kode <strong>RYUKO5</strong> untuk potongan Rp 5.000 (min. Rp 50.000)</span>
+        <a href="#topup-form" onclick="isiKodePromoCepat('RYUKO5')">Klaim kode</a>
+    </div>
+
+    <div class="sticky-topbar">
+        <div class="sticky-topbar-inner">
+            <a class="topbar-brand" href="index.html">
+                <img src="LOGO%20STORE-transparent.png" alt="Logo Ryuko Store">
+                <span>RYUKO <strong>STORE</strong></span>
+            </a>
+
+            <nav class="site-nav" aria-label="Navigasi utama">
+                <a class="site-nav-link active" href="index.html">
+                    <span class="material-icons-round">monetization_on</span>
+                    <span>Top Up Robux</span>
+                </a>
+                <a class="site-nav-link" href="topup-game.html">
+                    <span class="material-icons-round">sports_esports</span>
+                    <span>Top Up Game</span>
+                </a>
+                <a class="site-nav-link" href="#cara-order">
+                    <span class="material-icons-round">help_outline</span>
+                    <span>Cara Order</span>
+                </a>
+                <a class="site-nav-link" href="#riwayat-pesanan">
+                    <span class="material-icons-round">receipt_long</span>
+                    <span>Riwayat</span>
+                </a>
+                <a id="adminReturnLink" class="site-nav-link admin-return-link" href="admin-chat.html" hidden>
+                    <span class="material-icons-round">admin_panel_settings</span>
+                    <span>Kembali ke Admin</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <p class="subtitle">
+            Top Up Roblox Murah, Aman & Cepat (<span id="serviceModeLabel">Via Login</span>)
+            <button
+                class="login-info-button"
+                type="button"
+                aria-label="Informasi metode top up"
+                title="Informasi metode top up"
+                onclick="bukaInfoLogin()"
+            >
+                !
+            </button>
+        </p>
+
+        <div class="stock-summary">
+            <span class="material-icons-round">inventory_2</span>
+            <span>Robux Stock Ready: <strong id="totalStockReady">0</strong>+</span>
+        </div>
+    </header>
+
+
+    <div
+        id="validationNotice"
+        class="validation-notice"
+        role="alert"
+        aria-live="polite"
+    >
+
+        <span class="material-icons-round validation-notice-icon">
+            error_outline
+        </span>
+
+        <div class="validation-notice-text">
+            <strong id="validationTitle">Lengkapi Data</strong>
+            <span id="validationMessage"></span>
+        </div>
+
+        <button
+            class="validation-notice-close"
+            type="button"
+            aria-label="Tutup notifikasi"
+            onclick="tutupNotifikasi()"
+        >
+            <span class="material-icons-round">close</span>
+        </button>
+
+    </div>
+
+
+    <main class="container home-container">
+
+        <section class="home-hero">
+            <div class="hero-copy">
+                <span class="hero-kicker"><span class="material-icons-round">verified</span> RYUKO STORE RESMI</span>
+                <h2 class="hero-title">
+                    <span class="hero-title-light">Top Up Roblox</span>
+                    <span class="hero-title-accent">Cepat <b class="hero-title-amp">&amp;</b> Aman</span>
+                </h2>
+                <p>Isi Robux, beli Game Pass, dan aktifkan Private Server untuk game Roblox favoritmu.</p>
+
+                <div class="hero-actions">
+                    <a class="hero-button primary" href="#topup-form">
+                        <span class="material-icons-round">bolt</span>
+                        Top Up Robux
+                    </a>
+                    <a class="hero-button secondary" href="topup-game.html">
+                        <span class="material-icons-round">redeem</span>
+                        Gift In Game
+                    </a>
+                </div>
+
+                <div class="hero-trust-row">
+                    <span><span class="material-icons-round">schedule</span> Proses 5–15 Menit</span>
+                    <span><span class="material-icons-round">shield</span> 100% Legal &amp; Aman</span>
+                    <span><span class="material-icons-round">star</span> 1.200+ Transaksi</span>
+                </div>
+
+                <span class="hero-disclaimer">Bukan layanan resmi Roblox. Tidak berafiliasi dengan Roblox Corporation.</span>
+            </div>
+
+            <div class="hero-visual" aria-label="Logo Ryuko Store">
+                <img id="heroLogoArt" class="hero-logo-art" src="LOGO%20STORE-transparent.png" alt="Logo Ryuko Store">
+            </div>
+        </section>
+
+        <section class="promo-banner" aria-label="Promo RYUKO STORE">
+            <div>
+                <span class="promo-kicker">PROMO MINGGU INI</span>
+                <h2>Siap main lebih seru?</h2>
+                <p>Stok Robux siap diproses. Belanja di atas <strong>Rp 300.000</strong> otomatis dapat potongan <strong>Rp 25.000</strong> tanpa kode!</p>
+                <div class="promo-chips-row">
+                    <span class="promo-auto-pill">
+                        <span class="material-icons-round">auto_awesome</span>
+                        <span>Otomatis -Rp 25.000 (&gt; Rp 300.000)</span>
+                    </span>
+                    <button type="button" class="promo-copy-chip" onclick="isiKodePromoCepat('RYUKO5')">
+                        <span class="material-icons-round">confirmation_number</span>
+                        <span><strong>RYUKO5</strong> · Diskon Rp 5.000</span>
+                    </button>
+                    <button type="button" class="promo-copy-chip" onclick="isiKodePromoCepat('HEMAT2K')">
+                        <span class="material-icons-round">local_offer</span>
+                        <span><strong>HEMAT2K</strong> · Diskon Rp 2.000</span>
+                    </button>
+                </div>
+            </div>
+            <span class="material-icons-round promo-icon">local_fire_department</span>
+        </section>
+
+        <div id="topup-form"></div>
+
+        <!-- DATA AKUN -->
+        <section class="form-section card-glow">
+
+            <h2>
+                <span class="material-icons-round">vpn_key</span>
+                1. Masukkan Data Akun Roblox
+            </h2>
+
+            <div class="input-grid">
+
+                <!-- USERNAME -->
+                <div
+                    id="usernameGroup"
+                    class="input-group"
+                >
+
+                    <label for="username">
+                        Username Roblox
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        placeholder="Masukkan Username Roblox"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <!-- ACCOUNT PREVIEW -->
+                    <div id="accountPreview" class="account-preview">
+
+                        <div class="account-loading">
+
+                            <span class="material-icons-round">
+                                person_search
+                            </span>
+
+                            <span>
+                                Ketik username Roblox untuk mencari akun
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+                <div
+                    id="passwordGroup"
+                    class="input-group"
+                >
+
+                    <label for="password">
+                        Password Roblox
+                    </label>
+
+                    <div class="password-input-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Masukkan Password Anda"
+                            required
+                        >
+                        <button
+                            type="button"
+                            id="togglePasswordBtn"
+                            class="password-toggle-btn"
+                            aria-label="Tampilkan atau sembunyikan password"
+                            onclick="togglePasswordVisibility()"
+                        >
+                            <span class="material-icons-round">visibility</span>
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="security-note">
+
+                <span class="material-icons-round">
+                    gpp_good
+                </span>
+
+                <p>
+                    Keamanan akun terjamin. Mohon Aktifkan
+                    verifikasi 2 langkah (2FA) sementara agar
+                    proses pengisian lebih cepat.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRODUK -->
+        <section class="produk-section card-glow">
+
+            <h2>
+
+                <span class="material-icons-round">
+                    paid
+                </span>
+
+                2. Pilih Nominal Robux
+
+            </h2>
+
+            <div class="mode-switch" role="group" aria-label="Pilih metode top up">
+
+                <button
+                    class="mode-button active"
+                    type="button"
+                    data-mode="login"
+                    onclick="pilihMode('login', this)"
+                >
+                    <span class="material-icons-round">key</span>
+                    Via Login
+                </button>
+
+                <button
+                    class="mode-button"
+                    type="button"
+                    data-mode="username"
+                    onclick="pilihMode('username', this)"
+                >
+                    <span class="material-icons-round">person</span>
+                    Via Username
+                </button>
+
+            </div>
+
+
+            <div class="nominal-grid">
+
+                <div
+                    class="nominal-card"
+                    data-stock="12"
+                    onclick="pilihProduk(this,'80 Robux','15000')"
+                >
+
+                    <div class="badge">
+                        Hot
+                    </div>
+
+                    <h3>
+                        80 Robux
+                    </h3>
+
+                    <p>
+                        Rp 15.000
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="10"
+                    onclick="pilihProduk(this,'160 Robux','30000')"
+                >
+
+                    <h3>
+                        160 Robux
+                    </h3>
+
+                    <p>
+                        Rp 30.000
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="8"
+                    onclick="pilihProduk(this,'240 Robux','45000')"
+                >
+
+                    <h3>
+                        240 Robux
+                    </h3>
+
+                    <p>
+                        Rp 45.000
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="7"
+                    onclick="pilihProduk(this,'320 Robux','60000')"
+                >
+
+                    <h3>
+                        320 Robux
+                    </h3>
+
+                    <p>
+                        Rp 60.000
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="5"
+                    data-login-only="true"
+                    onclick="pilihProduk(this,'400 Robux','75000')"
+                >
+
+                    <div class="badge">
+                        Best Seller
+                    </div>
+
+                    <h3>
+                        400 Robux
+                    </h3>
+
+                    <p>
+                        Rp 75.000
+                    </p>
+
+                    <span class="mode-tag">Khusus Via Login</span>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="6"
+                    data-login-only="true"
+                    onclick="pilihProduk(this,'800 Robux','150000')"
+                >
+
+                    <h3>
+                        800 Robux
+                    </h3>
+
+                    <p>
+                        Rp 150.000
+                    </p>
+
+                    <span class="mode-tag">Khusus Via Login</span>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="4"
+                    data-login-only="true"
+                    onclick="pilihProduk(this,'1700 Robux','300000')"
+                >
+
+                    <h3>
+                        1700 Robux
+                    </h3>
+
+                    <p>
+                        Rp 300.000
+                    </p>
+
+                    <span class="mode-tag">Khusus Via Login</span>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="3"
+                    data-login-only="true"
+                    onclick="pilihProduk(this,'4500 Robux','750000')"
+                >
+
+                    <div class="badge">
+                        Hemat 25rb
+                    </div>
+
+                    <h3>
+                        4500 Robux
+                    </h3>
+
+                    <p>
+                        Rp 750.000
+                    </p>
+
+                    <span class="auto-discount-tag">Otomatis -Rp 25.000</span>
+                    <span class="mode-tag">Khusus Via Login</span>
+
+                </div>
+
+
+                <div
+                    class="nominal-card"
+                    data-stock="2"
+                    data-login-only="true"
+                    onclick="pilihProduk(this,'10000 Robux','1500000')"
+                >
+
+                    <div class="badge">
+                        Sultan · -25rb
+                    </div>
+
+                    <h3>
+                        10000 Robux
+                    </h3>
+
+                    <p>
+                        Rp 1.500.000
+                    </p>
+
+                    <span class="auto-discount-tag">Otomatis -Rp 25.000</span>
+                    <span class="mode-tag">Khusus Via Login</span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PEMBAYARAN -->
+        <section class="payment-section card-glow">
+
+            <h2>
+
+                <span class="material-icons-round">
+                    account_balance_wallet
+                </span>
+
+                3. Pilih Metode Pembayaran
+
+            </h2>
+
+
+            <div class="payment-grid">
+
+
+                <div
+                    class="payment-card"
+                    onclick="pilihPembayaran(this,'QRIS','0')"
+                >
+
+                    <div class="payment-left">
+                        <span class="payment-icon qris">
+                            <span class="material-icons-round">qr_code_2</span>
+                        </span>
+                        <div class="payment-info">
+
+                            <span class="payment-name">
+                                QRIS All-In
+                            </span>
+
+                            <span class="payment-desc">
+                                E-Wallet & Mobile Banking otomatis
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="payment-badge">
+                        Bebas Biaya
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="payment-card"
+                    onclick="pilihPembayaran(this,'DANA','1000')"
+                >
+
+                    <div class="payment-left">
+                        <span class="payment-icon dana">
+                            <span class="material-icons-round">account_balance_wallet</span>
+                        </span>
+                        <div class="payment-info">
+
+                            <span class="payment-name">
+                                DANA
+                            </span>
+
+                            <span class="payment-desc">
+                                Transfer e-wallet cepat
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="payment-fee">
+                        +Rp 1.000
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="payment-card"
+                    onclick="pilihPembayaran(this,'OVO','1000')"
+                >
+
+                    <div class="payment-left">
+                        <span class="payment-icon ovo">
+                            <span class="material-icons-round">wallet</span>
+                        </span>
+                        <div class="payment-info">
+
+                            <span class="payment-name">
+                                OVO
+                            </span>
+
+                            <span class="payment-desc">
+                                Konfirmasi instan aplikasi
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="payment-fee">
+                        +Rp 1.000
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="payment-card"
+                    onclick="pilihPembayaran(this,'GOPAY','1000')"
+                >
+
+                    <div class="payment-left">
+                        <span class="payment-icon gopay">
+                            <span class="material-icons-round">payments</span>
+                        </span>
+                        <div class="payment-info">
+
+                            <span class="payment-name">
+                                GOPAY
+                            </span>
+
+                            <span class="payment-desc">
+                                Bayar instan Gojek
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="payment-fee">
+                        +Rp 1.000
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="payment-card"
+                    onclick="pilihPembayaran(this,'Bank BCA','2500')"
+                >
+
+                    <div class="payment-left">
+                        <span class="payment-icon bca">
+                            <span class="material-icons-round">account_balance</span>
+                        </span>
+                        <div class="payment-info">
+
+                            <span class="payment-name">
+                                Bank BCA
+                            </span>
+
+                            <span class="payment-desc">
+                                Transfer Virtual Account / m-BCA
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="payment-fee">
+                        +Rp 2.500
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RINGKASAN -->
+        <section class="pesanan-section card-glow">
+
+            <h2>
+
+                <span class="material-icons-round">
+                    shopping_cart
+                </span>
+
+                4. Ringkasan Pesanan
+
+            </h2>
+
+            <div class="promo-box">
+                <label for="promoCodeInput">
+                    <span class="material-icons-round">confirmation_number</span>
+                    Kode Promo (Opsional)
+                </label>
+                <div class="promo-input-row">
+                    <input
+                        type="text"
+                        id="promoCodeInput"
+                        placeholder="Contoh: RYUKO5 atau HEMAT2K"
+                        autocomplete="off"
+                    >
+                    <button type="button" class="promo-apply-btn" onclick="terapkanKodePromo()">
+                        Pakai
+                    </button>
+                </div>
+                <p id="promoFeedback" class="promo-feedback" hidden></p>
+            </div>
+
+
+            <div
+                id="produkTerpilih"
+                class="empty-state"
+            >
+
+                <span class="material-icons-round">
+                    info
+                </span>
+
+                <p>
+                    Belum ada produk atau pembayaran yang dipilih
+                </p>
+
+            </div>
+
+
+            <button
+                class="btn-checkout"
+                onclick="checkout()"
+            >
+
+                <span>
+                    Pesan Sekarang
+                </span>
+
+                <span class="material-icons-round">
+                    arrow_forward
+                </span>
+
+            </button>
+
+        </section>
+
+
+        <!-- RIWAYAT PESANAN -->
+        <section id="riwayat-pesanan" class="card-glow order-history-section">
+            <div class="section-heading-row">
+                <div>
+                    <h2>
+                        <span class="material-icons-round">receipt_long</span>
+                        Riwayat Pesanan Kamu
+                    </h2>
+                    <p class="section-subtitle">Pesanan terakhir dari perangkat ini tersimpan otomatis agar mudah dicek ulang.</p>
+                </div>
+                <button type="button" id="clearHistoryBtn" class="history-clear-btn" onclick="hapusRiwayatPesanan()" hidden>
+                    <span class="material-icons-round">delete_outline</span>
+                    Hapus
+                </button>
+            </div>
+
+            <div id="orderHistoryList" class="order-history-list"></div>
+        </section>
+
+        <!-- CARA ORDER -->
+        <section id="cara-order" class="card-glow steps-section">
+            <h2>
+                <span class="material-icons-round">route</span>
+                Cara Order Cepat
+            </h2>
+
+            <div class="steps-grid">
+                <article class="step-card">
+                    <span class="step-number">01</span>
+                    <h3>Masukkan Username</h3>
+                    <p>Ketik username Roblox dan pastikan avatar akun kamu muncul dengan benar sebelum lanjut.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">02</span>
+                    <h3>Pilih Mode &amp; Paket</h3>
+                    <p>Pilih metode <strong>Via Login</strong> atau <strong>Via Username</strong>, lalu pilih nominal Robux dan metode pembayaran.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">03</span>
+                    <h3>Bayar &amp; Konfirmasi</h3>
+                    <p>Selesaikan pembayaran via QRIS / E-Wallet / BCA, lalu kirim bukti bayar ke WhatsApp admin dengan 1 klik.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- TESTIMONI -->
+        <section class="card-glow testimonial-section">
+            <div class="section-heading-row">
+                <div>
+                    <h2>
+                        <span class="material-icons-round">reviews</span>
+                        Ulasan Pembeli
+                    </h2>
+                    <p class="section-subtitle">Penilaian pelanggan yang sudah top up di RYUKO STORE.</p>
+                </div>
+                <span class="rating-summary-pill">
+                    <span class="material-icons-round">star</span>
+                    4.9 / 5.0 (1.200+ Order)
+                </span>
+            </div>
+
+            <div class="testimonial-grid">
+                <article class="testimonial-card">
+                    <div class="testimonial-head">
+                        <strong>@rafi_blox</strong>
+                        <span>★★★★★</span>
+                    </div>
+                    <p>"Prosesnya cepet banget, baru kirim bukti QRIS 5 menit langsung masuk 400 Robux ke akun."</p>
+                    <small>400 Robux · Via Login</small>
+                </article>
+                <article class="testimonial-card">
+                    <div class="testimonial-head">
+                        <strong>@nadia_rblx</strong>
+                        <span>★★★★★</span>
+                    </div>
+                    <p>"Admin ramah dan sabar jelasin cara pakai 2FA sementara. Aman banget, sudah langganan 3x."</p>
+                    <small>800 Robux · QRIS</small>
+                </article>
+                <article class="testimonial-card">
+                    <div class="testimonial-head">
+                        <strong>@kenzie_plays</strong>
+                        <span>★★★★★</span>
+                    </div>
+                    <p>"Pakai kode promo RYUKO5 beneran kepotong harganya. Bisa cek avatar dulu jadi nggak takut salah akun."</p>
+                    <small>1700 Robux · DANA</small>
+                </article>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="card-glow faq-section">
+            <h2>
+                <span class="material-icons-round">quiz</span>
+                Pertanyaan yang Sering Ditanyakan
+            </h2>
+
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary>Apa bedanya top up Via Login dan Via Username?</summary>
+                    <p><strong>Via Login</strong> memproses Robux langsung melalui login akun (mendukung semua nominal besar hingga 10.000 Robux). <strong>Via Username</strong> tidak memerlukan password dan cocok untuk nominal 80–320 Robux.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Berapa lama Robux masuk setelah pembayaran?</summary>
+                    <p>Setelah bukti transfer dikonfirmasi ke admin WhatsApp, pesanan Via Login biasanya diproses dalam <strong>5–15 menit</strong> selama jam operasional.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Apakah aman memberikan password untuk Via Login?</summary>
+                    <p>Data hanya digunakan untuk memproses transaksi Anda. Setelah pesanan selesai, Anda disarankan mengganti password dan tetap mengaktifkan verifikasi 2 langkah (2FA).</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Bagaimana jika stok nominal yang dipilih sedang habis?</summary>
+                    <p>Anda bisa memilih nominal lain yang masih tersedia atau langsung chat admin melalui tombol WhatsApp untuk menanyakan jadwal restok.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- CUSTOMER SERVICE -->
+        <section class="cs-section card-glow home-support-section">
+            <div class="support-heading">
+                <span class="support-orb"><span class="material-icons-round">support_agent</span></span>
+                <div>
+                    <span class="support-eyebrow">RYUKO SUPPORT</span>
+                    <h2>Perlu bantuan untuk top up?</h2>
+                </div>
+                <span class="support-status"><i></i> Online</span>
+            </div>
+
+            <p>Pesanan belum masuk atau masih bingung memilih layanan? Tim kami siap membantu sampai beres.</p>
+
+
+            <div class="cs-grid">
+
+
+                <a
+                    href="https://wa.me/6285218527100?text=Halo%20Admin%20Ryuko%20Store,%20saya%20butuh%20bantuan%20terkait%20top%20up"
+                    target="_blank"
+                    rel="noopener"
+                    class="cs-btn wa-btn"
+                >
+
+                    <span class="material-icons-round">
+                        chat
+                    </span>
+
+                    Chat WhatsApp
+
+                    <span class="material-icons-round support-arrow">arrow_forward</span>
+
+                </a>
+
+
+                <a
+                    href="https://instagram.com/ryuko.store"
+                    target="_blank"
+                    rel="noopener"
+                    class="cs-btn ig-btn"
+                >
+
+                    <span class="material-icons-round">
+                        photo_camera
+                    </span>
+
+                    Instagram Resmi
+
+                    <span class="material-icons-round support-arrow">arrow_forward</span>
+
+                </a>
+
+            </div>
+
+            <small class="home-support-note"><span class="material-icons-round">schedule</span> Jam operasional: 09.00 – 23.00 WIB · Biasanya dibalas dalam beberapa menit</small>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div class="footer-brand">
+                <img src="LOGO%20STORE-transparent.png" alt="Logo Ryuko Store">
+                <div>
+                    <strong>RYUKO STORE</strong>
+                    <p>Layanan top up Robux, Game Pass, dan Private Server Roblox yang cepat, aman, dan terpercaya.</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Top Up Robux</a>
+                <a href="topup-game.html">Top Up Game</a>
+                <a href="#cara-order">Cara Order</a>
+                <a href="#riwayat-pesanan">Riwayat</a>
+                <a href="admin-chat.html">Panel Admin</a>
+            </div>
+            <p class="footer-copy">© 2026 RYUKO STORE · Bukan layanan resmi Roblox Corporation.</p>
+        </div>
+    </footer>
+
+    <div id="mobileCheckoutBar" class="mobile-checkout-bar" hidden>
+        <div class="mobile-checkout-info">
+            <small id="mobileCheckoutProduct">Belum ada paket</small>
+            <strong id="mobileCheckoutTotal">Rp 0</strong>
+        </div>
+        <button type="button" class="mobile-checkout-btn" onclick="checkout()">
+            <span>Pesan</span>
+            <span class="material-icons-round">arrow_forward</span>
+        </button>
+    </div>
+
+
+    <!-- MODAL -->
+    <div
+        id="customModal"
+        class="modal"
+    >
+
+        <div class="modal-content">
+
+            <span class="material-icons-round modal-icon">
+                check_circle
+            </span>
+
+            <h2>
+                Pesanan Berhasil!
+            </h2>
+
+            <div class="invoice-banner">
+                <span>Kode Invoice</span>
+                <strong id="modalInvoiceCode">RYK-000000</strong>
+                <button type="button" class="copy-chip-btn" onclick="salinTeksById('modalInvoiceCode', this)">
+                    <span class="material-icons-round">content_copy</span>
+                    Salin
+                </button>
+            </div>
+
+            <div id="modalDetails"></div>
+
+            <div id="qrisPaymentPanel" class="qris-payment-panel" hidden>
+                <div class="qris-heading">
+                    <span class="material-icons-round">qr_code_2</span>
+                    <div>
+                        <strong>Bayar dengan QRIS</strong>
+                        <small>Scan kode QRIS menggunakan e-wallet atau mobile banking.</small>
+                    </div>
+                </div>
+
+                <div class="qris-image-wrap">
+                    <img id="qrisImage" src="qris.png" alt="QRIS pembayaran Ryuko Store">
+                    <p id="qrisMissingMessage" hidden>
+                        Tambahkan gambar QRIS merchant dengan nama <strong>qris.png</strong> di folder website, atau konfirmasi langsung ke WhatsApp admin.
+                    </p>
+                </div>
+
+                <p class="qris-total">Total yang harus dibayar: <strong id="qrisTotal"></strong></p>
+                <p class="qris-instruction">Setelah membayar, simpan bukti transfer lalu kirim melalui WhatsApp.</p>
+                <a id="qrisWhatsappButton" class="qris-whatsapp-button" href="#" target="_blank" rel="noopener">
+                    <span class="material-icons-round">chat</span>
+                    Saya Sudah Bayar
+                </a>
+            </div>
+
+            <div id="manualPaymentPanel" class="manual-payment-panel" hidden>
+                <div class="qris-heading">
+                    <span class="material-icons-round">account_balance</span>
+                    <div>
+                        <strong id="manualPaymentTitle">Transfer Pembayaran</strong>
+                        <small id="manualPaymentSubtitle">Transfer tepat sesuai total tagihan agar verifikasi lebih cepat.</small>
+                    </div>
+                </div>
+
+                <div class="manual-account-box">
+                    <div>
+                        <small id="manualAccountHolder">Atas Nama: RYUKO STORE</small>
+                        <strong id="manualAccountNumber">-</strong>
+                    </div>
+                    <button type="button" class="copy-chip-btn" onclick="salinTeksById('manualAccountNumber', this)">
+                        <span class="material-icons-round">content_copy</span>
+                        Salin Nomor
+                    </button>
+                </div>
+
+                <div class="qris-total">
+                    <span>Total yang harus dibayar:</span>
+                    <div class="manual-total-actions">
+                        <strong id="manualTotal"></strong>
+                        <button type="button" class="copy-chip-btn" onclick="salinTeksById('manualTotal', this)">
+                            <span class="material-icons-round">content_copy</span>
+                            Salin
+                        </button>
+                    </div>
+                </div>
+
+                <p class="qris-instruction">Setelah transfer, simpan bukti pembayaran lalu kirim ke admin lewat tombol di bawah.</p>
+                <a id="manualWhatsappButton" class="qris-whatsapp-button" href="#" target="_blank" rel="noopener">
+                    <span class="material-icons-round">chat</span>
+                    Saya Sudah Bayar
+                </a>
+            </div>
+
+            <button
+                class="btn-close"
+                onclick="tutupModal()"
+            >
+                Selesai
+            </button>
+
+        </div>
+
+    </div>
+
+    <aside id="paymentChatBubble" class="payment-chat-bubble" role="status" aria-live="polite" aria-label="Bantuan pembayaran">
+        <button class="payment-chat-close" type="button" aria-label="Tutup bantuan pembayaran" onclick="tutupChatPembayaran()">
+            <span class="material-icons-round">close</span>
+        </button>
+        <span class="payment-chat-icon material-icons-round">support_agent</span>
+        <div>
+            <strong>Sudah bayar?</strong>
+            <p>Kirim bukti pembayaran ke admin agar pesananmu segera diproses.</p>
+            <a id="paymentChatLink" href="https://wa.me/6285218527100?text=Halo%20Admin%20Ryuko%20Store,%20saya%20sudah%20membayar%20pesanan.%20Berikut%20bukti%20pembayarannya." target="_blank" rel="noopener">
+                <span class="material-icons-round">chat</span>
+                Chat Admin
+            </a>
+        </div>
+    </aside>
+
+    <aside id="homeAdminChat" class="detail-admin-chat show" aria-label="Chat admin RYUKO STORE">
+        <button class="detail-chat-bubble" type="button" onclick="toggleHomeAdminChat()">
+            <span class="material-icons-round">support_agent</span>
+            <span id="chatBubbleLabel">Asisten &amp; Admin</span>
+            <b id="chatUnreadBadge">1</b>
+        </button>
+        <div class="detail-chat-panel">
+            <div class="detail-chat-header">
+                <div>
+                    <strong id="chatHeaderTitle">Asisten Ryuko Store</strong>
+                    <small id="chatHeaderStatus"><i></i> Mode Asisten · Otomatis bantu sambil menunggu admin</small>
+                </div>
+                <button type="button" aria-label="Tutup chat" onclick="toggleHomeAdminChat()">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <div id="homeChatMessages" class="detail-chat-messages"></div>
+            <div class="detail-chat-quick-actions">
+                <button type="button" onclick="kirimPesanCepat('Cek stok & harga paket')">Stok &amp; Harga</button>
+                <button type="button" onclick="kirimPesanCepat('Bagaimana beda Via Login dan Via Username?')">Beda Metode</button>
+                <button type="button" onclick="kirimPesanCepat('Ada kode promo aktif?')">Kode Promo</button>
+                <button type="button" onclick="kirimPesanCepat('Saya ingin bicara dengan admin')">Hubungi Admin</button>
+            </div>
+            <form id="homeChatForm" class="detail-chat-form">
+                <input id="homeChatInput" type="text" placeholder="Tanya harga, promo, atau bantuan..." autocomplete="off">
+                <button type="submit" aria-label="Kirim pesan"><span class="material-icons-round">send</span></button>
+            </form>
+        </div>
+    </aside>
+
+
+    <!-- INFO VIA LOGIN -->
+    <div
+        id="loginInfoModal"
+        class="modal"
+        onclick="tutupInfoLogin(event)"
+    >
+
+        <div
+            class="modal-content login-info-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="loginInfoTitle"
+            onclick="event.stopPropagation()"
+        >
+
+            <span class="material-icons-round modal-icon login-info-icon">
+                info
+            </span>
+
+            <h2 id="loginInfoTitle">
+                Informasi Via Login
+            </h2>
+
+            <p>
+                Untuk memproses top up, kamu perlu memasukkan username dan password Roblox.
+                Data hanya digunakan untuk proses pesanan dan tidak dibagikan kepada pihak lain.
+            </p>
+
+            <p>
+                Aktifkan verifikasi 2 langkah sementara agar proses pengisian lebih cepat dan aman.
+            </p>
+
+            <button
+                class="btn-close"
+                type="button"
+                onclick="tutupInfoLogin()"
+            >
+                Saya Mengerti
+            </button>
+
+        </div>
+
+    </div>
+
+    
+
+    <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Kembali ke atas" onclick="scrollKeAtas()">
+        <span class="material-icons-round">arrow_upward</span>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js?v=17"></script>
+    <script src="script.js?v=17"></script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Game | RYUKO STORE</title>
+    <link rel="stylesheet" href="style.css?v=7">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Material+Icons+Round&display=swap" rel="stylesheet">
+</head>
+
+<body class="game-topup-page detail-page">
+    <header class="detail-header">
+        <nav class="site-nav" aria-label="Navigasi utama">
+            <a class="site-nav-link" href="index.html"><span class="material-icons-round">monetization_on</span> Top Up Robux</a>
+            <a class="site-nav-link active" href="topup-game.html"><span class="material-icons-round">sports_esports</span> Top Up Game</a>
+        </nav>
+    </header>
+
+    <div id="detailValidationNotice" class="validation-notice" role="alert" aria-live="polite">
+        <span class="material-icons-round validation-notice-icon">error_outline</span>
+        <div class="validation-notice-text">
+            <strong id="detailValidationTitle">Lengkapi Pesanan</strong>
+            <span id="detailValidationMessage"></span>
+        </div>
+        <button class="validation-notice-close" type="button" aria-label="Tutup notifikasi" onclick="tutupDetailNotifikasi()">
+            <span class="material-icons-round">close</span>
+        </button>
+    </div>
+
+    <main class="container detail-container">
+        <a class="back-link" href="topup-game.html"><span class="material-icons-round">arrow_back</span> Semua Produk</a>
+
+        <section class="detail-intro">
+            <div id="detailCover" class="detail-cover detail-gakuran">
+                <img id="detailGameCover" src="gakuran.webp" alt="Cover game Gakuran">
+                <div class="cover-dots"><i></i><i class="active"></i><i></i></div>
+            </div>
+            <div class="detail-copy">
+                <h2 id="detailGameName">Gakuran <span class="material-icons-round">open_in_new</span></h2>
+                <span id="detailCategory" class="detail-category">🎮 Gakuran</span>
+                <div id="detailRating" class="rating-line"><span>★</span> 5 (449 ulasan) · 4.223 Terjual</div>
+                <strong id="detailPrice" class="detail-price">Rp14.850 - Rp742.500</strong>
+                <p id="detailDate">May, 2007 - Japan</p>
+                <p id="detailDescription" class="detail-description">An INTENDED Slice of Life experience. Pilih rerolls untuk meningkatkan karakter dan kemampuanmu di Gakuran.</p>
+            </div>
+        </section>
+
+        <section class="detail-promo">
+            <span class="material-icons-round">redeem</span>
+                <span><strong id="detailPromoTitle">Diskon s.d. 15% buat member, aktifkan sekarang!</strong><small id="detailPromoText">Mulai Rp39.000 / 30 hari</small></span>
+            <span class="material-icons-round promo-arrow">arrow_forward</span>
+        </section>
+
+        <div id="detailTabs" class="detail-tabs" role="tablist" aria-label="Produk game"></div>
+
+        <p class="detail-instruction"><span class="material-icons-round">touch_app</span> Klik gambar item buat gedein</p>
+        <section id="detailProducts" class="detail-products" aria-live="polite"></section>
+
+        <section class="detail-order card-glow">
+            <div>
+                <h2><span class="material-icons-round">shopping_cart</span> Pesan Produk</h2>
+                <p id="selectedDetailProduct">Pilih salah satu produk di atas.</p>
+            </div>
+            <div class="detail-order-fields">
+                <label for="detailUsername">Username Roblox</label>
+                <input id="detailUsername" type="text" placeholder="Masukkan username Roblox" autocomplete="off">
+                <div id="detailAccountPreview" class="account-preview">
+                    <div class="account-loading">
+                        <span class="material-icons-round">person_search</span>
+                        <span>Ketik username Roblox untuk mencari akun</span>
+                    </div>
+                </div>
+                <button class="btn-checkout" type="button" onclick="pesanDetailGame()">
+                    <span>Pesan Sekarang</span>
+                    <span class="material-icons-round">arrow_forward</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="cs-section card-glow detail-support-section">
+            <div class="support-heading">
+                <span class="support-orb"><span class="material-icons-round">support_agent</span></span>
+                <div>
+                    <span class="support-eyebrow">RYUKO SUPPORT</span>
+                    <h2>Ada yang ingin ditanyakan?</h2>
+                </div>
+                <span class="support-status"><i></i> Online</span>
+            </div>
+            <p>Bingung memilih item atau perlu bantuan menyelesaikan pesanan? Admin siap bantu dari sini.</p>
+            <a href="https://wa.me/6285218527100?text=Halo%20Admin%20Ryuko%20Store,%20saya%20butuh%20bantuan%20terkait%20pesanan" target="_blank" rel="noopener" class="cs-btn wa-btn">
+                <span class="material-icons-round">chat</span>
+                Chat WhatsApp
+                <span class="material-icons-round support-arrow">arrow_forward</span>
+            </a>
+            <small><span class="material-icons-round">schedule</span> Biasanya dibalas dalam beberapa menit</small>
+        </section>
+
+        <h2 class="review-heading">Review Pembeli</h2>
+    </main>
+
+    <div id="detailPaymentModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailPaymentTitle">
+        <div class="modal-content detail-payment-modal">
+            <span class="material-icons-round modal-icon">account_balance_wallet</span>
+            <h2 id="detailPaymentTitle">Selesaikan Pembayaran</h2>
+            <p class="detail-payment-copy">Lakukan pembayaran sesuai total pesanan, lalu konfirmasi agar bubble chat admin terbuka.</p>
+            <div id="detailPaymentSummary" class="detail-payment-summary"></div>
+            <div class="qris-payment-panel">
+                <div class="qris-heading">
+                    <span class="material-icons-round">qr_code_2</span>
+                    <div>
+                        <strong>Bayar dengan QRIS</strong>
+                        <small>Scan QRIS menggunakan e-wallet atau mobile banking.</small>
+                    </div>
+                </div>
+                <div class="qris-image-wrap">
+                    <img src="qris.png" alt="QRIS pembayaran Ryuko Store" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+                    <p hidden>QRIS belum tersedia. Hubungi admin untuk mendapatkan metode pembayaran.</p>
+                </div>
+            </div>
+            <button id="detailPaidButton" class="btn-close" type="button" onclick="konfirmasiDetailPembayaran()">
+                <span class="material-icons-round">check_circle</span>
+                Saya Sudah Bayar, Buka Chat Admin
+            </button>
+            <button class="detail-modal-cancel" type="button" onclick="tutupDetailPaymentModal()">Kembali</button>
+        </div>
+    </div>
+
+    <aside id="detailAdminChat" class="detail-admin-chat" aria-label="Chat admin setelah pembayaran">
+        <button class="detail-chat-bubble" type="button" onclick="toggleDetailChat()">
+            <span class="material-icons-round">chat</span>
+            <span>Chat Admin</span>
+            <b>1</b>
+        </button>
+        <div class="detail-chat-panel">
+            <div class="detail-chat-header">
+                <div>
+                    <strong>Admin Ryuko Store</strong>
+                    <small><i></i> Siap membantu pesananmu</small>
+                </div>
+                <button type="button" aria-label="Tutup chat" onclick="toggleDetailChat()">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <div id="detailChatMessages" class="detail-chat-messages">
+                <div class="detail-chat-message admin">Halo! Kirim bukti pembayaran atau tanyakan pesananmu di sini.</div>
+            </div>
+            <form id="detailChatForm" class="detail-chat-form">
+                <input id="detailChatInput" type="text" placeholder="Tulis pesan ke admin..." autocomplete="off">
+                <button type="submit" aria-label="Kirim pesan"><span class="material-icons-round">send</span></button>
+            </form>
+        </div>
+    </aside>
+
+    <script src="game-detail.js?v=7"></script>
+</body>
+</html>

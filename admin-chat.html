@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin Chat | RYUKO STORE</title>
+    <link rel="icon" type="image/png" href="LOGO%20STORE-transparent.png">
+    <link rel="stylesheet" href="style.css?v=20">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Material+Icons+Round&display=swap" rel="stylesheet">
+</head>
+
+<body class="admin-chat-page">
+    <div class="sticky-topbar">
+        <div class="sticky-topbar-inner">
+            <a class="topbar-brand" href="index.html">
+                <img src="LOGO%20STORE-transparent.png" alt="Logo Ryuko Store">
+                <span>RYUKO <strong>ADMIN</strong></span>
+            </a>
+
+            <nav class="site-nav" aria-label="Navigasi admin">
+                <a class="site-nav-link" href="index.html">
+                    <span class="material-icons-round">storefront</span>
+                    <span>Lihat Toko</span>
+                </a>
+                <button id="adminOnlineToggleBtn" class="admin-status-toggle offline" type="button" onclick="toggleAdminOnlineStatus()" hidden>
+                    <i></i>
+                    <span id="adminOnlineToggleText">Status: Offline (Asisten Aktif)</span>
+                </button>
+                <button id="adminLogoutBtn" class="site-nav-link admin-logout-btn" type="button" onclick="logoutAdmin()" hidden>
+                    <span class="material-icons-round">logout</span>
+                    <span>Keluar</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <main class="container admin-container">
+        <section id="adminCheckingSession" class="card-glow admin-login-card">
+            <div class="empty-state">
+                <span class="material-icons-round">hourglass_top</span>
+                <p>Memeriksa sesi login admin...</p>
+            </div>
+        </section>
+
+        <section id="adminLoginSection" class="card-glow admin-login-card" hidden>
+            <div class="admin-login-header">
+                <span class="material-icons-round">admin_panel_settings</span>
+                <div>
+                    <h2>Login Admin Chat</h2>
+                    <p>Masuk dengan akun Supabase Auth admin Anda untuk melihat pesan masuk dan mengambil alih chat dari Asisten Otomatis.</p>
+                </div>
+            </div>
+
+            <form id="adminLoginForm" class="admin-login-form">
+                <div class="input-group">
+                    <label for="adminEmail">Email Admin</label>
+                    <input id="adminEmail" type="email" placeholder="admin@ryukostore.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="adminPassword">Password</label>
+                    <input id="adminPassword" type="password" placeholder="Masukkan password Supabase Auth" required>
+                </div>
+                <p id="adminLoginError" class="admin-error-note" hidden></p>
+                <button type="submit" class="btn-checkout">
+                    <span>Masuk ke Panel Chat</span>
+                    <span class="material-icons-round">login</span>
+                </button>
+            </form>
+
+            <div class="admin-setup-guide">
+                <strong>Persiapan Pertama Kali (Gratis via Supabase):</strong>
+                <ol>
+                    <li>Buka <strong>Supabase SQL Editor</strong> lalu jalankan file <code>supabase-chat.sql</code>.</li>
+                    <li>Di menu <strong>Authentication → Users</strong> pada Supabase, buat 1 user email + password khusus admin Anda.</li>
+                    <li>Login di halaman ini kapan saja lewat HP atau laptop untuk membalas chat pembeli secara langsung.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="adminWorkspaceSection" class="admin-workspace" hidden>
+            <aside class="card-glow admin-sessions-pane">
+                <div class="admin-pane-header">
+                    <h2><span class="material-icons-round">forum</span> Antrean Chat <span id="adminUnreadCount" class="admin-unread-count" hidden>0</span></h2>
+                    <button type="button" class="copy-chip-btn" onclick="muatDaftarSesiAdmin()">
+                        <span class="material-icons-round">refresh</span>
+                        Muat
+                    </button>
+                </div>
+                <div class="admin-filter-tabs" role="tablist" aria-label="Filter antrean chat">
+                    <button type="button" class="admin-filter-tab active" data-filter="all" onclick="setFilterAntrean('all', this)">Semua</button>
+                    <button type="button" class="admin-filter-tab" data-filter="unread" onclick="setFilterAntrean('unread', this)">Belum Dibalas</button>
+                    <button type="button" class="admin-filter-tab" data-filter="done" onclick="setFilterAntrean('done', this)">Selesai</button>
+                </div>
+                <div id="adminSessionList" class="admin-session-list">
+                    <div class="empty-state">
+                        <span class="material-icons-round">inbox</span>
+                        <p>Belum ada pelanggan yang chat.<br>Santai aja, nanti pasti ramai! 😊</p>
+                    </div>
+                </div>
+            </aside>
+
+            <div id="adminSessionsOverlay" class="admin-sessions-overlay" onclick="toggleAdminSidebar()"></div>
+
+            <section class="card-glow admin-thread-pane">
+                <div id="adminThreadHeader" class="admin-thread-header">
+                    <div>
+                        <strong id="activeCustomerName">Pilih percakapan di sebelah kiri</strong>
+                        <small id="activeCustomerMeta">Saat Anda membalas atau klik "Ambil Alih", asisten otomatis akan berhenti di chat tersebut.</small>
+                    </div>
+                    <div id="activeThreadControls" class="admin-thread-controls" hidden>
+                        <button id="takeoverToggleBtn" type="button" class="admin-takeover-btn" onclick="toggleTakeoverSesiAktif()">
+                            Ambil Alih Chat
+                        </button>
+                        <button id="closeSessionBtn" type="button" class="admin-close-btn" onclick="toggleSelesaiSesi()">
+                            Tandai Selesai
+                        </button>
+                    </div>
+                    <button id="adminSidebarToggle" class="admin-sidebar-toggle" type="button" aria-label="Buka/tutup daftar chat" onclick="toggleAdminSidebar()">
+                        <span class="material-icons-round">forum</span>
+                    </button>
+                </div>
+
+                <div id="adminThreadMessages" class="admin-thread-messages">
+                    <div class="empty-state">
+                        <span class="material-icons-round">mark_chat_unread</span>
+                        <p>Pilih sesi chat di sebelah kiri<br>untuk mulai membalas.</p>
+                        <small>Klik nama pelanggan untuk buka percakapan</small>
+                    </div>
+                </div>
+
+                <form id="adminReplyForm" class="admin-reply-form" hidden>
+                    <div class="admin-quick-replies" role="group" aria-label="Balasan cepat">
+                        <button type="button" class="admin-quick-reply" data-text="Terima kasih telah menunggu 🙏">Terima kasih</button>
+                        <button type="button" class="admin-quick-reply" data-text="Mohon kirim bukti pembayaran ya">Kirim bukti bayar</button>
+                        <button type="button" class="admin-quick-reply" data-text="Pesanan diproses, tunggu sebentar~">Sedang diproses</button>
+                        <button type="button" class="admin-quick-reply" data-text="Apakah ada yang bisa dibantu lagi?">Ada yg lain?</button>
+                    </div>
+                    <div class="admin-reply-input-wrap">
+                        <input id="adminReplyInput" type="text" placeholder="Ketik balasan langsung ke pembeli..." autocomplete="off">
+                        <button type="submit" class="promo-apply-btn">
+                            Kirim Balasan
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </section>
+    </main>
+
+    <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Kembali ke atas" onclick="scrollKeAtas()">
+        <span class="material-icons-round">arrow_upward</span>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js?v=19"></script>
+    <script src="admin-chat.js?v=19"></script>
+</body>
+
+</html>
