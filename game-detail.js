@@ -271,13 +271,18 @@ function renderDetailAccount(account) {
 }
 
 /* =========================================
-   CORS PROXY HELPER
+   CORS PROXY HELPER (Fast)
    ========================================= */
 
-const CORS_PROXY = "https://api.allorigins.win/raw?url=";
+const CORS_PROXY = "https://api.codetabs.com/v1/proxy?quest=";
 
 function fetchWithCors(url, options = {}) {
-    return fetch(CORS_PROXY + encodeURIComponent(url), options);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    return fetch(CORS_PROXY + encodeURIComponent(url), {
+        ...options,
+        signal: controller.signal
+    }).finally(() => clearTimeout(timeout));
 }
 
 async function cariDetailAccount(username) {
