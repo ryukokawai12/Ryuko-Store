@@ -76,6 +76,8 @@ let akunRoblox = null;
 
 let pencarianTimer = null;
 
+let requestController = null;
+
 let validationTimer = null;
 
 
@@ -542,21 +544,15 @@ usernameInput.addEventListener(
    CARI USER ROBLOX
    ========================================= */
 
-const ROBLOX_PROXY = "/api/roblox-proxy";
+const CORS_PROXY = "https://api.codetabs.com/v1/proxy?quest=";
 
-async function robloxFetch(endpoint, options = {}) {
+function fetchWithCors(url, options = {}) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-    const url = `${ROBLOX_PROXY}?endpoint=${encodeURIComponent(endpoint)}`;
-    try {
-        const response = await fetch(url, {
-            ...options,
-            signal: controller.signal
-        });
-        return await response.json();
-    } finally {
-        clearTimeout(timeout);
-    }
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    return fetch(CORS_PROXY + encodeURIComponent(url), {
+        ...options,
+        signal: controller.signal
+    }).finally(() => clearTimeout(timeout));
 }
 
 async function cariAkunRoblox(username) {
@@ -565,36 +561,63 @@ async function cariAkunRoblox(username) {
     try {
 
         /*
-         * Request ke Roblox Users API (via Vercel proxy)
+         * Request ke Roblox Users API (via CORS proxy)
          */
 
-        const result = await robloxFetch("users/usernames/users", {
+        const response = await fetchWithCors(
+            "https://users.roblox.com/v1/usernames/users",
+            {
 
-            method: "POST",
+                method: "POST",
 
-            headers: {
+                headers: {
 
-                "Content-Type":
-                    "application/json"
+                    "Content-Type":
+                        "application/json"
 
-            },
+                },
 
-            body: JSON.stringify({
+                body: JSON.stringify({
 
-                usernames: [username],
+                    usernames: [username],
 
-                excludeBannedUsers: false
+                    excludeBannedUsers: false
 
-            })
+                })
 
-        });
+            }
+        );
 
 
         /*
          * Cek response
          */
 
-        if (result.errors || !result.data || result.data.length === 0) {
+        if (!response.ok) {
+
+            throw new Error(
+                "Gagal menghubungi Roblox API"
+            );
+
+        }
+
+
+        /*
+         * Convert JSON
+         */
+
+        const result =
+            await response.json();
+
+
+        /*
+         * Kalau user tidak ditemukan
+         */
+
+        if (
+            !result.data ||
+            result.data.length === 0
+        ) {
 
             akunRoblox = null;
 
@@ -637,12 +660,43 @@ async function cariAkunRoblox(username) {
 
 
         /*
-         * Ambil avatar (via Vercel proxy)
+         * Ambil avatar (via CORS proxy)
          */
 
-        const avatarResult = await robloxFetch(
-            `users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`
-        );
+        const avatarResponse =
+            await fetchWithCors(
+
+                `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`,
+
+                {
+
+                    signal:
+                        requestController.signal
+
+                }
+
+            );
+
+
+        /*
+         * Cek avatar response
+         */
+
+        if (!avatarResponse.ok) {
+
+            throw new Error(
+                "Avatar tidak dapat dimuat"
+            );
+
+        }
+
+
+        /*
+         * Convert avatar JSON
+         */
+
+        const avatarResult =
+            await avatarResponse.json();
 
 
         /*

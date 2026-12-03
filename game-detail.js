@@ -141,7 +141,6 @@ let currentGame = gameDetails[currentGameName];
 let detailProducts = {};
 let detailAccount = null;
 let detailAccountTimer = null;
-let detailAccountController = null;
 let detailPendingOrder = null;
 let detailNoticeTimer = null;
 
@@ -271,45 +270,45 @@ function renderDetailAccount(account) {
 }
 
 /* =========================================
-   ROBLOX PROXY HELPER (Vercel Function)
+   CORS PROXY HELPER (Fast)
    ========================================= */
 
-const ROBLOX_PROXY = "/api/roblox-proxy";
+const CORS_PROXY = "https://api.codetabs.com/v1/proxy?quest=";
 
-async function robloxFetch(endpoint, options = {}) {
+function fetchWithCors(url, options = {}) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-    const url = `${ROBLOX_PROXY}?endpoint=${encodeURIComponent(endpoint)}`;
-    try {
-        const response = await fetch(url, {
-            ...options,
-            signal: controller.signal
-        });
-        return await response.json();
-    } finally {
-        clearTimeout(timeout);
-    }
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    return fetch(CORS_PROXY + encodeURIComponent(url), {
+        ...options,
+        signal: controller.signal
+    }).finally(() => clearTimeout(timeout));
 }
 
 async function cariDetailAccount(username) {
 
     try {
-        const result = await robloxFetch("users/usernames/users", {
+        const response = await fetchWithCors("https://users.roblox.com/v1/usernames/users", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
         });
 
-        if (result.errors || !result.data || result.data.length === 0) {
+        if (!response.ok) {
+            throw new Error("Gagal menghubungi Roblox API");
+        }
+
+        const result = await response.json();
+        if (!result.data || result.data.length === 0) {
             detailAccount = null;
             renderDetailAccountStatus("person_off", "Akun tidak ditemukan", "error");
             return;
         }
 
         const user = result.data[0];
-        const avatarResult = await robloxFetch(
-            `users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`
+        const avatarResponse = await fetchWithCors(
+            `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`
         );
+        const avatarResult = avatarResponse.ok ? await avatarResponse.json() : null;
 
         detailAccount = {
             id: user.id,
@@ -332,10 +331,6 @@ document.getElementById("detailUsername").addEventListener("input", function () 
     const username = this.value.trim();
     detailAccount = null;
     clearTimeout(detailAccountTimer);
-
-    if (detailAccountController) {
-        detailAccountController.abort();
-    }
 
     if (!username) {
         renderDetailAccountStatus("person_search", "Ketik username Roblox untuk mencari akun");
