@@ -29,7 +29,58 @@
     }
 }
 
+/* =========================================================
+   SCROLL TO TOP BUTTON
+   ========================================================= */
 
+.scroll-top-btn {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 9000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    box-shadow: 0 8px 22px rgba(0, 217, 120, 0.35);
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        visibility 0.3s ease;
+}
+
+.scroll-top-btn.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0, 217, 120, 0.5);
+}
+
+.scroll-top-btn .material-icons-round {
+    font-size: 22px;
+}
+
+@media (max-width: 500px) {
+    .scroll-top-btn {
+        left: 14px;
+        bottom: 78px;
+        width: 42px;
+        height: 42px;
+    }
+}
 
 :root {
     --bg: #080b12;
