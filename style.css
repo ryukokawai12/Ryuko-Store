@@ -598,6 +598,7 @@ section h2 .material-icons-round {
     transition: 0.25s ease;
 
     font-family: inherit;
+    font-size: 16px;
 }
 
 
@@ -3926,14 +3927,14 @@ body {
 .detail-chat-form input {
     min-width: 0;
     flex: 1;
-    padding: 9px 10px;
+    padding: 12px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
     outline: 0;
     background: rgba(255, 255, 255, 0.06);
     color: #ffffff;
     font: inherit;
-    font-size: 10px;
+    font-size: 16px;
 }
 
 .detail-chat-form button {
@@ -4884,7 +4885,7 @@ body {
     background: rgba(17, 23, 34, 0.9);
     color: #ffffff;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 16px;
     text-transform: uppercase;
     outline: none;
 }
@@ -6158,7 +6159,7 @@ body {
     background: rgba(5, 8, 14, 0.75);
     color: #ffffff;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 16px;
     outline: none;
 }
 
@@ -6222,5 +6223,101 @@ body {
 
     .admin-sessions-overlay.visible {
         display: block;
+    }
+}
+
+/* =========================================================
+   MOBILE CHAT BUBBLE FIXES
+   ========================================================= */
+
+@media (max-width: 480px) {
+    /* Admin chat bubble - less intrusive on mobile */
+    .detail-admin-chat {
+        right: 12px;
+        bottom: 12px;
+    }
+    
+    .detail-chat-bubble {
+        min-height: 42px;
+        padding: 0 12px;
+        font-size: 10px;
+    }
+    
+    .detail-chat-bubble .material-icons-round {
+        font-size: 16px;
+    }
+    
+    .detail-chat-bubble b {
+        width: 15px;
+        height: 15px;
+        font-size: 8px;
+    }
+    
+    /* Chat panel - full width on mobile, bottom sheet style */
+    .detail-chat-panel {
+        width: calc(100vw - 24px);
+        max-height: min(60vh, 420px);
+        bottom: 0;
+        left: 12px;
+        right: 12px;
+        border-radius: 16px 16px 0 0;
+    }
+    
+    .detail-admin-chat.open .detail-chat-panel {
+        display: flex;
+        flex-direction: column;
+        animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+        from { transform: translateY(100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    /* Payment chat bubble - less intrusive on mobile */
+    .payment-chat-bubble {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+        max-width: none;
+        border-radius: 12px;
+        padding: 14px 14px;
+    }
+    
+    .payment-chat-bubble p {
+        font-size: 11px;
+    }
+    
+    .payment-chat-bubble a {
+        font-size: 12px;
+    }
+    
+    /* Prevent zoom on input focus - ensure 16px minimum */
+    .input-group input,
+    .detail-chat-form input,
+    .admin-reply-form input,
+    #promoCodeInput {
+        font-size: 16px !important;
+    }
+    
+    /* Mobile checkout bar adjustments */
+    #mobileCheckoutBar {
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-radius: 0;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 360px) {
+    .detail-chat-bubble span:not(.material-icons-round):not(b) {
+        display: none;
+    }
+    
+    .detail-chat-bubble {
+        padding: 0 10px;
+        min-width: 46px;
     }
 }
