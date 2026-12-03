@@ -35,7 +35,7 @@
 
 .scroll-top-btn {
     position: fixed;
-    left: 20px;
+    right: 20px;
     bottom: 20px;
     width: 46px;
     height: 46px;
@@ -75,7 +75,7 @@
 
 @media (max-width: 500px) {
     .scroll-top-btn {
-        left: 14px;
+        right: 14px;
         bottom: 78px;
         width: 42px;
         height: 42px;
@@ -3748,6 +3748,12 @@ body {
     font-weight: 700;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(0, 217, 120, 0.18);
     cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.detail-chat-bubble:hover {
+    transform: scale(1.05);
+    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 217, 120, 0.25);
 }
 
 .detail-chat-bubble .material-icons-round {
@@ -3784,6 +3790,12 @@ body {
 .detail-admin-chat.open .detail-chat-panel {
     display: flex;
     flex-direction: column;
+    animation: slideUpPanel 0.25s ease;
+}
+
+@keyframes slideUpPanel {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .detail-chat-header {
@@ -6256,22 +6268,98 @@ body {
     /* Chat panel - full width on mobile, bottom sheet style */
     .detail-chat-panel {
         width: calc(100vw - 24px);
-        max-height: min(60vh, 420px);
+        max-height: min(70vh, 480px);
         bottom: 0;
         left: 12px;
         right: 12px;
         border-radius: 16px 16px 0 0;
+        background: #0d1915;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 217, 120, 0.1);
     }
     
     .detail-admin-chat.open .detail-chat-panel {
         display: flex;
         flex-direction: column;
-        animation: slideUp 0.3s ease;
+        animation: slideUpPanel 0.3s ease;
     }
     
-    @keyframes slideUp {
-        from { transform: translateY(100%); opacity: 0; }
-        to { transform: translateY(0); opacity: 1; }
+    /* Mobile chat panel improvements */
+    .detail-chat-header {
+        padding: 16px;
+        border-radius: 16px 16px 0 0;
+        background: linear-gradient(135deg, #087347, #0a3325);
+    }
+    
+    .detail-chat-header strong {
+        font-size: 14px;
+    }
+    
+    .detail-chat-header small {
+        font-size: 11px;
+    }
+    
+    .detail-chat-header button {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+    }
+    
+    .detail-chat-header button:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .detail-chat-messages {
+        padding: 16px;
+        gap: 12px;
+    }
+    
+    .detail-chat-row {
+        gap: 10px;
+    }
+    
+    .chat-avatar {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .detail-chat-message {
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+    
+    .detail-chat-form {
+        padding: 12px 16px;
+        gap: 8px;
+        background: rgba(0, 0, 0, 0.2);
+    }
+    
+    .detail-chat-form input {
+        padding: 14px 14px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+    
+    .detail-chat-form button {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+    }
+    
+    .detail-chat-form .material-icons-round {
+        font-size: 20px;
+    }
+    
+    /* Admin chat bubble - positioned left of scroll-to-top on mobile */
+    .detail-admin-chat {
+        right: 80px;  /* Leave space for scroll-to-top button */
+        bottom: 18px;
     }
     
     /* Payment chat bubble - less intrusive on mobile */
@@ -6319,5 +6407,17 @@ body {
     .detail-chat-bubble {
         padding: 0 10px;
         min-width: 46px;
+    }
+    
+    .detail-admin-chat {
+        right: 70px;
+        bottom: 14px;
+    }
+    
+    .scroll-top-btn {
+        right: 10px;
+        bottom: 70px;
+        width: 40px;
+        height: 40px;
     }
 }
