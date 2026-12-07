@@ -76,6 +76,8 @@ let akunRoblox = null;
 
 let pencarianTimer = null;
 
+let pencarianController = null;
+
 let validationTimer = null;
 
 
@@ -465,13 +467,12 @@ usernameInput.addEventListener(
 
         clearTimeout(pencarianTimer);
 
+        if (pencarianController) {
+            pencarianController.abort();
+            pencarianController = null;
+        }
 
-        /*
-         * Batalkan request sebelumnya
-         */
-        // Using internal abort controller in robloxFetch
 
-        
         /*
          * Reset akun
          */
@@ -521,8 +522,7 @@ usernameInput.addEventListener(
 
 
         /*
-         * Delay 600ms supaya API
-         * tidak dipanggil setiap ketikan
+         * Delay 350ms supaya realtime tapi tidak spam API
          */
 
         pencarianTimer = setTimeout(
@@ -531,73 +531,311 @@ usernameInput.addEventListener(
                 cariAkunRoblox(username);
 
             },
-            600
+            350
         );
 
     }
 );
 
+usernameInput.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter") {
+        return;
+    }
+
+    const username = this.value.trim();
+    if (username.length < 3 || (akunRoblox && akunRoblox.username.toLowerCase() === username.toLowerCase())) {
+        return;
+    }
+
+    clearTimeout(pencarianTimer);
+    if (pencarianController) {
+        pencarianController.abort();
+    }
+    tampilkanStatusAkun("search", "Mencari akun Roblox...", "loading");
+    cariAkunRoblox(username);
+});
+
 
 /* =========================================
-   CARI USER ROBLOX (via Vercel Proxy)
+   CARI USER ROBLOX (Vercel Proxy + RoProxy Fallback)
    ========================================= */
 
 const ROBLOX_PROXY = "/api/roblox-proxy";
+const akunRobloxCache = new Map();
 
-async function robloxFetch(endpoint, options = {}) {
+function buildRoProxyUrl(endpoint) {
+    const baseUrl = endpoint.startsWith("users/avatar")
+        ? "https://thumbnails.roproxy.com/v1"
+        : "https://users.roproxy.com/v1";
+    return `${baseUrl}/${endpoint}`;
+}
+
+async function robloxFetch(endpoint, options = {}, externalSignal = null) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-    const url = `${ROBLOX_PROXY}?endpoint=${encodeURIComponent(endpoint)}`;
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    const onExternalAbort = () => controller.abort();
+
+    if (externalSignal) {
+        if (externalSignal.aborted) {
+            clearTimeout(timeout);
+            throw new DOMException("Aborted", "AbortError");
+        }
+        externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+
     try {
-        const response = await fetch(url, {
-            ...options,
+        if (window.location.protocol !== "file:") {
+            try {
+                const proxyUrl = `${ROBLOX_PROXY}?endpoint=${encodeURIComponent(endpoint)}`;
+                const response = await fetch(proxyUrl, {
+                    ...options,
+                    signal: controller.signal
+                });
+                const contentType = response.headers.get("content-type") || "";
+                if (response.ok && contentType.includes("application/json")) {
+                    return await response.json();
+                }
+            } catch (proxyError) {
+                if (proxyError.name === "AbortError") {
+                    throw proxyError;
+                }
+            }
+        }
+
+        /*
+         * RoProxy mengembalikan 404 pada preflight OPTIONS untuk application/json.
+         * text/plain membuat POST menjadi CORS simple request tanpa preflight.
+         */
+        const roProxyOptions = {
+            method: options.method || "GET",
             signal: controller.signal
-        });
-        return await response.json();
+        };
+        if (options.body) {
+            roProxyOptions.headers = { "Content-Type": "text/plain" };
+            roProxyOptions.body = options.body;
+        }
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const directFallback = await fetch(buildRoProxyUrl(endpoint), roProxyOptions);
+            const fallbackType = directFallback.headers.get("content-type") || "";
+            if (directFallback.ok && fallbackType.includes("application/json")) {
+                return await directFallback.json();
+            }
+            if ((directFallback.status >= 500 || !fallbackType.includes("application/json")) && attempt === 0) {
+                await new Promise((resolve) => setTimeout(resolve, 350));
+                continue;
+            }
+            throw new Error(`HTTP ${directFallback.status}`);
+        }
     } finally {
         clearTimeout(timeout);
+        if (externalSignal) {
+            externalSignal.removeEventListener("abort", onExternalAbort);
+        }
     }
 }
 
-async function cariAkunRoblox(username) {
+async function ambilAvatarBatch(userIds, signal) {
+    if (!userIds || userIds.length === 0) {
+        return new Map();
+    }
+    try {
+        const avatarResult = await robloxFetch(
+            `users/avatar-headshot?userIds=${userIds.join(",")}&size=150x150&format=Png&isCircular=true`,
+            {},
+            signal
+        );
+        const map = new Map();
+        if (avatarResult && Array.isArray(avatarResult.data)) {
+            avatarResult.data.forEach(function (item) {
+                if (item && item.targetId && item.imageUrl) {
+                    map.set(item.targetId, item.imageUrl);
+                }
+            });
+        }
+        return map;
+    } catch (error) {
+        if (error.name === "AbortError") {
+            throw error;
+        }
+        return new Map();
+    }
+}
 
+function pilihSaranAkun(akun) {
+    if (!akun) {
+        return;
+    }
+    clearTimeout(pencarianTimer);
+    if (pencarianController) {
+        pencarianController.abort();
+        pencarianController = null;
+    }
+    usernameInput.value = akun.username;
+    akunRoblox = akun;
+    tampilkanAkun(akunRoblox);
+}
+
+function tampilkanSaranAkun(daftarAkun, keyword) {
+    accountPreview.innerHTML = "";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "account-suggestions";
+
+    const header = document.createElement("div");
+    header.className = "account-suggestions-title";
+    header.innerHTML = `
+        <span class="material-icons-round">manage_search</span>
+        <span>Username persis "<strong>${escapeHtml(keyword)}</strong>" tidak ditemukan. Pilih akun berdasarkan nama tampilan:</span>
+    `;
+    wrapper.appendChild(header);
+
+    daftarAkun.forEach(function (akun) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "account-suggestion-item";
+        item.onclick = function () {
+            pilihSaranAkun(akun);
+        };
+
+        const avatarHtml = akun.avatarUrl
+            ? `<img src="${escapeHtml(akun.avatarUrl)}" alt="Avatar ${escapeHtml(akun.username)}">`
+            : `<span class="material-icons-round">person</span>`;
+
+        item.innerHTML = `
+            <span class="account-suggestion-avatar">${avatarHtml}</span>
+            <span class="account-suggestion-info">
+                <strong>${escapeHtml(akun.displayName)}</strong>
+                <small>@${escapeHtml(akun.username)}</small>
+            </span>
+            <span class="account-suggestion-pick">Pilih</span>
+        `;
+        wrapper.appendChild(item);
+    });
+
+    accountPreview.appendChild(wrapper);
+}
+
+async function cariAkunRoblox(username) {
+    const cacheKey = username.toLowerCase();
+    if (akunRobloxCache.has(cacheKey)) {
+        akunRoblox = akunRobloxCache.get(cacheKey);
+        tampilkanAkun(akunRoblox);
+        return;
+    }
+
+    const controller = new AbortController();
+    pencarianController = controller;
 
     try {
 
         /*
-         * Request ke Roblox Users API (via Vercel proxy)
+         * 1. Cek username persis di Roblox Users API
          */
 
-        const result = await robloxFetch("users/usernames/users", {
+        let exactLookupFailed = false;
+        let result = null;
 
-            method: "POST",
+        try {
+            result = await robloxFetch("usernames/users", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    usernames: [username],
+                    excludeBannedUsers: false
+                })
+            }, controller.signal);
+        } catch (lookupError) {
+            if (lookupError.name === "AbortError") {
+                throw lookupError;
+            }
+            exactLookupFailed = true;
+        }
 
-            headers: {
-
-                "Content-Type":
-                    "application/json"
-
-            },
-
-            body: JSON.stringify({
-
-                usernames: [username],
-
-                excludeBannedUsers: false
-
-            })
-
-        });
+        if (usernameInput.value.trim() !== username) {
+            return;
+        }
 
 
         /*
-         * Cek response
+         * Jika ketemu username persis, langsung tampilkan profil + displayName
          */
 
-        if (result.errors || !result.data || result.data.length === 0) {
+        if (result && !result.errors && Array.isArray(result.data) && result.data.length > 0) {
+
+            const user = result.data[0];
+            const avatarMap = await ambilAvatarBatch([user.id], controller.signal);
+
+            if (usernameInput.value.trim() !== username) {
+                return;
+            }
+
+            akunRoblox = {
+                id: user.id,
+                username: user.name,
+                displayName: user.displayName,
+                avatarUrl: avatarMap.get(user.id) || ""
+            };
+
+            akunRobloxCache.set(cacheKey, akunRoblox);
+            akunRobloxCache.set(user.name.toLowerCase(), akunRoblox);
+            tampilkanAkun(akunRoblox);
+            return;
+
+        }
+
+
+        /*
+         * 2. Jika belum ketemu (atau lookup persis gagal), cari berdasarkan Display Name / kata kunci
+         */
+
+        let searchResult = null;
+        try {
+            searchResult = await robloxFetch(
+                `users/search?keyword=${encodeURIComponent(username)}&limit=10`,
+                {},
+                controller.signal
+            );
+        } catch (searchError) {
+            if (searchError.name === "AbortError") {
+                throw searchError;
+            }
+            if (exactLookupFailed) {
+                throw searchError;
+            }
+        }
+
+        if (usernameInput.value.trim() !== username) {
+            return;
+        }
+
+        const candidates = searchResult && Array.isArray(searchResult.data)
+            ? searchResult.data
+            : [];
+
+        const exactCandidate = candidates.find(function (u) {
+            return u.name && u.name.toLowerCase() === cacheKey;
+        });
+
+        if (exactCandidate) {
+            const avatarMap = await ambilAvatarBatch([exactCandidate.id], controller.signal);
+            if (usernameInput.value.trim() !== username) {
+                return;
+            }
+            akunRoblox = {
+                id: exactCandidate.id,
+                username: exactCandidate.name,
+                displayName: exactCandidate.displayName,
+                avatarUrl: avatarMap.get(exactCandidate.id) || ""
+            };
+            akunRobloxCache.set(cacheKey, akunRoblox);
+            tampilkanAkun(akunRoblox);
+            return;
+        }
+
+        if (candidates.length === 0) {
 
             akunRoblox = null;
-
 
             accountPreview.innerHTML = `
 
@@ -614,7 +852,7 @@ async function cariAkunRoblox(username) {
                         </strong>
 
                         <small>
-                            Pastikan username Roblox sudah benar.
+                            Pastikan username atau display name Roblox sudah benar.
                         </small>
 
                     </div>
@@ -627,79 +865,27 @@ async function cariAkunRoblox(username) {
 
         }
 
-
-        /*
-         * Ambil data user
-         */
-
-        const user =
-            result.data[0];
-
-
-        /*
-         * Ambil avatar (via Vercel proxy)
-         */
-
-        const avatarResult = await robloxFetch(
-            `users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`
+        const topCandidates = candidates.slice(0, 4);
+        const avatarMap = await ambilAvatarBatch(
+            topCandidates.map(function (u) { return u.id; }),
+            controller.signal
         );
 
+        if (usernameInput.value.trim() !== username) {
+            return;
+        }
 
-        /*
-         * Cek avatar response
-         */
+        const suggestions = topCandidates.map(function (u) {
+            return {
+                id: u.id,
+                username: u.name,
+                displayName: u.displayName,
+                avatarUrl: avatarMap.get(u.id) || ""
+            };
+        });
 
-        if (avatarResult.errors || !avatarResult.data || !avatarResult.data[0]?.imageUrl) {
-
-
-        /*
-         * Cek avatar response
-         */
-
-        if (avatarResult.errors || !avatarResult.data || !avatarResult.data[0]?.imageUrl) {
-
-
-        /*
-         * Ambil URL avatar
-         */
-
-        const avatarUrl =
-
-            avatarResult.data &&
-            avatarResult.data[0] &&
-            avatarResult.data[0].imageUrl
-
-                ? avatarResult.data[0].imageUrl
-
-                : "";
-
-
-        /*
-         * Simpan data akun
-         */
-
-        akunRoblox = {
-
-            id: user.id,
-
-            username: user.name,
-
-            displayName:
-                user.displayName,
-
-            avatarUrl:
-                avatarUrl
-
-        };
-
-
-        /*
-         * Tampilkan akun
-         */
-
-        tampilkanAkun(
-            akunRoblox
-        );
+        akunRoblox = null;
+        tampilkanSaranAkun(suggestions, username);
 
     }
 

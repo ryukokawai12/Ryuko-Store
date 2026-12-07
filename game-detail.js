@@ -270,53 +270,244 @@ function renderDetailAccount(account) {
 }
 
 /* =========================================
-   ROBLOX PROXY HELPER (Vercel Function)
+   ROBLOX PROXY HELPER (Vercel Proxy + RoProxy Fallback)
    ========================================= */
 
 const ROBLOX_PROXY = "/api/roblox-proxy";
+let detailAccountController = null;
+const detailAccountCache = new Map();
 
-async function robloxFetch(endpoint, options = {}) {
+function buildDetailRoProxyUrl(endpoint) {
+    const baseUrl = endpoint.startsWith("users/avatar")
+        ? "https://thumbnails.roproxy.com/v1"
+        : "https://users.roproxy.com/v1";
+    return `${baseUrl}/${endpoint}`;
+}
+
+async function robloxFetch(endpoint, options = {}, externalSignal = null) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-    const url = `${ROBLOX_PROXY}?endpoint=${encodeURIComponent(endpoint)}`;
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    const onExternalAbort = () => controller.abort();
+
+    if (externalSignal) {
+        if (externalSignal.aborted) {
+            clearTimeout(timeout);
+            throw new DOMException("Aborted", "AbortError");
+        }
+        externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+
     try {
-        const response = await fetch(url, {
-            ...options,
+        if (window.location.protocol !== "file:") {
+            try {
+                const url = `${ROBLOX_PROXY}?endpoint=${encodeURIComponent(endpoint)}`;
+                const response = await fetch(url, {
+                    ...options,
+                    signal: controller.signal
+                });
+                const contentType = response.headers.get("content-type") || "";
+                if (response.ok && contentType.includes("application/json")) {
+                    return await response.json();
+                }
+            } catch (proxyError) {
+                if (proxyError.name === "AbortError") {
+                    throw proxyError;
+                }
+            }
+        }
+
+        const roProxyOptions = {
+            method: options.method || "GET",
             signal: controller.signal
-        });
-        return await response.json();
+        };
+        if (options.body) {
+            roProxyOptions.headers = { "Content-Type": "text/plain" };
+            roProxyOptions.body = options.body;
+        }
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const directFallback = await fetch(buildDetailRoProxyUrl(endpoint), roProxyOptions);
+            const fallbackType = directFallback.headers.get("content-type") || "";
+            if (directFallback.ok && fallbackType.includes("application/json")) {
+                return await directFallback.json();
+            }
+            if ((directFallback.status >= 500 || !fallbackType.includes("application/json")) && attempt === 0) {
+                await new Promise((resolve) => setTimeout(resolve, 350));
+                continue;
+            }
+            throw new Error(`HTTP ${directFallback.status}`);
+        }
     } finally {
         clearTimeout(timeout);
+        if (externalSignal) {
+            externalSignal.removeEventListener("abort", onExternalAbort);
+        }
     }
 }
 
 async function cariDetailAccount(username) {
+    const cacheKey = username.toLowerCase();
+    if (detailAccountCache.has(cacheKey)) {
+        detailAccount = detailAccountCache.get(cacheKey);
+        renderDetailAccount(detailAccount);
+        return;
+    }
+
+    const controller = new AbortController();
+    detailAccountController = controller;
+    const inputEl = document.getElementById("detailUsername");
 
     try {
-        const result = await robloxFetch("users/usernames/users", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
-        });
+        let exactLookupFailed = false;
+        let result = null;
+        try {
+            result = await robloxFetch("usernames/users", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
+            }, controller.signal);
+        } catch (lookupError) {
+            if (lookupError.name === "AbortError") {
+                throw lookupError;
+            }
+            exactLookupFailed = true;
+        }
 
-        if (result.errors || !result.data || result.data.length === 0) {
+        if (inputEl.value.trim() !== username) {
+            return;
+        }
+
+        if (result && !result.errors && Array.isArray(result.data) && result.data.length > 0) {
+            const user = result.data[0];
+            const avatarResult = await robloxFetch(
+                `users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`,
+                {},
+                controller.signal
+            );
+
+            if (inputEl.value.trim() !== username) {
+                return;
+            }
+
+            detailAccount = {
+                id: user.id,
+                username: user.name,
+                displayName: user.displayName,
+                avatarUrl: avatarResult?.data?.[0]?.imageUrl || ""
+            };
+            detailAccountCache.set(cacheKey, detailAccount);
+            detailAccountCache.set(user.name.toLowerCase(), detailAccount);
+            renderDetailAccount(detailAccount);
+            return;
+        }
+
+        let searchResult = null;
+        try {
+            searchResult = await robloxFetch(
+                `users/search?keyword=${encodeURIComponent(username)}&limit=10`,
+                {},
+                controller.signal
+            );
+        } catch (searchError) {
+            if (searchError.name === "AbortError") {
+                throw searchError;
+            }
+            if (exactLookupFailed) {
+                throw searchError;
+            }
+        }
+
+        if (inputEl.value.trim() !== username) {
+            return;
+        }
+
+        const allCandidates = Array.isArray(searchResult?.data) ? searchResult.data : [];
+        const exactCandidate = allCandidates.find((u) => u.name && u.name.toLowerCase() === cacheKey);
+        if (exactCandidate) {
+            const avatarResult = await robloxFetch(
+                `users/avatar-headshot?userIds=${exactCandidate.id}&size=150x150&format=Png&isCircular=true`,
+                {},
+                controller.signal
+            );
+            if (inputEl.value.trim() !== username) {
+                return;
+            }
+            detailAccount = {
+                id: exactCandidate.id,
+                username: exactCandidate.name,
+                displayName: exactCandidate.displayName,
+                avatarUrl: avatarResult?.data?.[0]?.imageUrl || ""
+            };
+            detailAccountCache.set(cacheKey, detailAccount);
+            renderDetailAccount(detailAccount);
+            return;
+        }
+
+        const candidates = allCandidates.slice(0, 4);
+        if (candidates.length === 0) {
             detailAccount = null;
             renderDetailAccountStatus("person_off", "Akun tidak ditemukan", "error");
             return;
         }
 
-        const user = result.data[0];
         const avatarResult = await robloxFetch(
-            `users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`
+            `users/avatar-headshot?userIds=${candidates.map((u) => u.id).join(",")}&size=150x150&format=Png&isCircular=true`,
+            {},
+            controller.signal
         );
 
-        detailAccount = {
-            id: user.id,
-            username: user.name,
-            displayName: user.displayName,
-            avatarUrl: avatarResult?.data?.[0]?.imageUrl || ""
-        };
-        renderDetailAccount(detailAccount);
+        if (inputEl.value.trim() !== username) {
+            return;
+        }
+
+        const avatarMap = new Map();
+        (avatarResult?.data || []).forEach((item) => {
+            if (item?.targetId && item?.imageUrl) {
+                avatarMap.set(item.targetId, item.imageUrl);
+            }
+        });
+
+        const preview = document.getElementById("detailAccountPreview");
+        preview.innerHTML = "";
+        const wrapper = document.createElement("div");
+        wrapper.className = "account-suggestions";
+
+        const title = document.createElement("div");
+        title.className = "account-suggestions-title";
+        title.innerHTML = `<span class="material-icons-round">manage_search</span><span>Username persis "<strong>${escapeDetailText(username)}</strong>" tidak ditemukan. Pilih akun berdasarkan nama tampilan:</span>`;
+        wrapper.appendChild(title);
+
+        candidates.forEach((u) => {
+            const account = {
+                id: u.id,
+                username: u.name,
+                displayName: u.displayName,
+                avatarUrl: avatarMap.get(u.id) || ""
+            };
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "account-suggestion-item";
+            btn.onclick = () => {
+                inputEl.value = account.username;
+                detailAccount = account;
+                renderDetailAccount(detailAccount);
+            };
+            const av = account.avatarUrl
+                ? `<img src="${escapeDetailText(account.avatarUrl)}" alt="Avatar ${escapeDetailText(account.username)}">`
+                : `<span class="material-icons-round">person</span>`;
+            btn.innerHTML = `
+                <span class="account-suggestion-avatar">${av}</span>
+                <span class="account-suggestion-info">
+                    <strong>${escapeDetailText(account.displayName)}</strong>
+                    <small>@${escapeDetailText(account.username)}</small>
+                </span>
+                <span class="account-suggestion-pick">Pilih</span>
+            `;
+            wrapper.appendChild(btn);
+        });
+
+        detailAccount = null;
+        preview.appendChild(wrapper);
     } catch (error) {
         if (error.name === "AbortError") {
             return;
@@ -331,6 +522,10 @@ document.getElementById("detailUsername").addEventListener("input", function () 
     const username = this.value.trim();
     detailAccount = null;
     clearTimeout(detailAccountTimer);
+    if (detailAccountController) {
+        detailAccountController.abort();
+        detailAccountController = null;
+    }
 
     if (!username) {
         renderDetailAccountStatus("person_search", "Ketik username Roblox untuk mencari akun");
@@ -343,7 +538,7 @@ document.getElementById("detailUsername").addEventListener("input", function () 
     }
 
     renderDetailAccountStatus("search", "Mencari akun Roblox...");
-    detailAccountTimer = setTimeout(() => cariDetailAccount(username), 600);
+    detailAccountTimer = setTimeout(() => cariDetailAccount(username), 350);
 });
 
 function tampilkanDetailNotifikasi(message, targetId, title = "Lengkapi Pesanan") {

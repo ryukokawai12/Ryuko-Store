@@ -14,7 +14,9 @@ module.exports = async (req, res) => {
     }
 
     const allowedEndpoints = [
+        'usernames/users',
         'users/usernames/users',
+        'users/search',
         'users/avatar-headshot',
         'users/avatar'
     ];
@@ -24,8 +26,14 @@ module.exports = async (req, res) => {
         return res.status(403).json({ error: 'Endpoint not allowed' });
     }
 
-    const baseUrl = 'https://users.roblox.com/v1';
-    const targetUrl = `${baseUrl}/${endpoint}`;
+    const normalizedEndpoint = endpoint.startsWith('users/usernames/users')
+        ? endpoint.replace(/^users\//, '')
+        : endpoint;
+
+    const baseUrl = normalizedEndpoint.startsWith('users/avatar')
+        ? 'https://thumbnails.roblox.com/v1'
+        : 'https://users.roblox.com/v1';
+    const targetUrl = `${baseUrl}/${normalizedEndpoint}`;
 
     try {
         const fetchOptions = {
@@ -37,7 +45,9 @@ module.exports = async (req, res) => {
         };
 
         if (req.method === 'POST' && req.body) {
-            fetchOptions.body = JSON.stringify(req.body);
+            fetchOptions.body = typeof req.body === 'string'
+                ? req.body
+                : JSON.stringify(req.body);
         }
 
         const response = await fetch(targetUrl, fetchOptions);
