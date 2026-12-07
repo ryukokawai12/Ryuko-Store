@@ -155,6 +155,7 @@ body {
     min-height: 100vh;
 
     overflow-x: hidden;
+    pointer-events: auto;
 }
 
 
@@ -2017,7 +2018,27 @@ section h2 .material-icons-round {
     }
 
 
-    .card-glow {
+.form-section,
+.produk-section {
+    position: relative;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.nominal-card,
+.mode-button,
+.mode-switch,
+.input-group input,
+.password-toggle-btn,
+.promo-copy-chip,
+.hero-button,
+.mobile-checkout-btn {
+    position: relative;
+    z-index: 20;
+    pointer-events: auto;
+}
+
+.card-glow {
 
         padding: 19px 15px;
 
