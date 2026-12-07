@@ -447,7 +447,7 @@ header::after {
 
     margin: auto;
 
-    padding-bottom: 80px;
+    padding-bottom: 100px;
 }
 
 
@@ -2142,7 +2142,9 @@ section h2 .material-icons-round {
     border-radius: 11px;
 
     background: rgba(5,8,14,0.45);
-
+    position: relative;
+    z-index: 50;
+    pointer-events: auto;
 }
 
 
@@ -2175,7 +2177,9 @@ section h2 .material-icons-round {
     cursor: pointer;
 
     transition: 0.2s ease;
-
+    position: relative;
+    z-index: 51;
+    pointer-events: auto;
 }
 
 
@@ -5378,6 +5382,7 @@ body {
         background: rgba(11, 16, 26, 0.96);
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(12px);
+        pointer-events: auto;
     }
 
     .mobile-checkout-info small {
