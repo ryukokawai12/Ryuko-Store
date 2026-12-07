@@ -70,13 +70,11 @@ const PAYMENT_ACCOUNTS = {
 
 /* =========================================
    DATA AKUN ROBLOX
-========================================= */
+   ========================================= */
 
 let akunRoblox = null;
 
 let pencarianTimer = null;
-
-let requestController = null;
 
 let validationTimer = null;
 
@@ -541,18 +539,24 @@ usernameInput.addEventListener(
 
 
 /* =========================================
-   CARI USER ROBLOX
+   CARI USER ROBLOX (via Vercel Proxy)
    ========================================= */
 
-const CORS_PROXY = "https://api.codetabs.com/v1/proxy?quest=";
+const ROBLOX_PROXY = "/api/roblox-proxy";
 
-function fetchWithCors(url, options = {}) {
+async function robloxFetch(endpoint, options = {}) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    return fetch(CORS_PROXY + encodeURIComponent(url), {
-        ...options,
-        signal: controller.signal
-    }).finally(() => clearTimeout(timeout));
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    const url = `${ROBLOX_PROXY}?endpoint=${encodeURIComponent(endpoint)}`;
+    try {
+        const response = await fetch(url, {
+            ...options,
+            signal: controller.signal
+        });
+        return await response.json();
+    } finally {
+        clearTimeout(timeout);
+    }
 }
 
 async function cariAkunRoblox(username) {
@@ -561,63 +565,36 @@ async function cariAkunRoblox(username) {
     try {
 
         /*
-         * Request ke Roblox Users API (via CORS proxy)
+         * Request ke Roblox Users API (via Vercel proxy)
          */
 
-        const response = await fetchWithCors(
-            "https://users.roblox.com/v1/usernames/users",
-            {
+        const result = await robloxFetch("users/usernames/users", {
 
-                method: "POST",
+            method: "POST",
 
-                headers: {
+            headers: {
 
-                    "Content-Type":
-                        "application/json"
+                "Content-Type":
+                    "application/json"
 
-                },
+            },
 
-                body: JSON.stringify({
+            body: JSON.stringify({
 
-                    usernames: [username],
+                usernames: [username],
 
-                    excludeBannedUsers: false
+                excludeBannedUsers: false
 
-                })
+            })
 
-            }
-        );
+        });
 
 
         /*
          * Cek response
          */
 
-        if (!response.ok) {
-
-            throw new Error(
-                "Gagal menghubungi Roblox API"
-            );
-
-        }
-
-
-        /*
-         * Convert JSON
-         */
-
-        const result =
-            await response.json();
-
-
-        /*
-         * Kalau user tidak ditemukan
-         */
-
-        if (
-            !result.data ||
-            result.data.length === 0
-        ) {
+        if (result.errors || !result.data || result.data.length === 0) {
 
             akunRoblox = null;
 
@@ -660,43 +637,19 @@ async function cariAkunRoblox(username) {
 
 
         /*
-         * Ambil avatar (via CORS proxy)
+         * Ambil avatar (via Vercel proxy)
          */
 
-        const avatarResponse =
-            await fetchWithCors(
-
-                `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`,
-
-                {
-
-                    signal:
-                        requestController.signal
-
-                }
-
-            );
+        const avatarResult = await robloxFetch(
+            `users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`
+        );
 
 
         /*
          * Cek avatar response
          */
 
-        if (!avatarResponse.ok) {
-
-            throw new Error(
-                "Avatar tidak dapat dimuat"
-            );
-
-        }
-
-
-        /*
-         * Convert avatar JSON
-         */
-
-        const avatarResult =
-            await avatarResponse.json();
+        if (avatarResult.errors || !avatarResult.data || !avatarResult.data[0]?.imageUrl) {
 
 
         /*
